@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Audit MarkSelling™ Widget</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+  <style>
+    body {
+      margin: 0;
+      padding: 40px 12px;
+      background: radial-gradient(circle at top, #0f172a 0, #020617 55%, #000 100%);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: #f9fafb;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    #msAuditRoot {
+      width: 100%;
+      max-width: 1100px;
+    }
+
+    #msAuditRoot .ms-card {
+      background: radial-gradient(circle at top left, #824DEB 0, #080815 55%, #050509 100%);
+      border-radius: 20px;
+      padding: 20px 18px 18px;
+      color: #F9FAFB;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(130, 77, 235, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    #msAuditRoot .ms-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      pointer-events: none;
+    }
+
+    #msAuditRoot .ms-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    #msAuditRoot .ms-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #824DEB, #2D0A55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #FFF;
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.1);
+    }
+
+    #msAuditRoot .ms-head-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #F9FAFB;
+    }
+
+    #msAuditRoot .ms-head-sub {
+      font-size: 12px;
+      color: #D1D5DB;
+    }
+
+    #msAuditRoot .ms-stream {
+      max-height: 460px;
+      min-height: 160px;
+      overflow-y: auto;
+      padding: 10px 4px 10px 0;
+      margin-bottom: 10px;
+    }
+
+    #msAuditRoot .ms-bubble {
+      max-width: 80%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.35;
+      position: relative;
+    }
+
+    #msAuditRoot .ms-bubble-bot {
+      background: rgba(15, 23, 42, 0.82);
+      border: 1px solid rgba(148,163,184,0.4);
+      border-bottom-left-radius: 4px;
+    }
+
+    #msAuditRoot .ms-bubble-user {
+      background: linear-gradient(135deg, #824DEB, #4C1D95);
+      color: #F9FAFB;
+      margin-left: auto;
+      border-bottom-right-radius: 4px;
+      border: 1px solid rgba(248,250,252,0.2);
+    }
+
+    #msAuditRoot .ms-bubble-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #9CA3AF;
+      margin-bottom: 4px;
+    }
+
+    #msAuditRoot .ms-input-area {
+      border-top: 1px solid rgba(148,163,184,0.4);
+      padding-top: 12px;
+    }
+
+    #msAuditRoot .ms-btn-primary {
+      background: linear-gradient(135deg, #824DEB, #4C1D95);
+      color: #FFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      transition: 0.2s;
+      box-shadow: 0 8px 22px rgba(130,77,235,0.45);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    #msAuditRoot .ms-btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 32px rgba(130,77,235,0.65);
+    }
+  </style>
+</head>
+
+<body>
+
+<div id="msAuditRoot">
+  <div class="ms-card">
+
+    <div class="ms-head">
+      <div class="ms-avatar">M</div>
+      <div>
+        <div class="ms-head-title">Mark — Advisor MarkSelling™</div>
+        <div class="ms-head-sub">Audit integrato Marketing &amp; Vendite · ~16 domande guidate</div>
+      </div>
+    </div>
+
+    <div id="msAuditStream" class="ms-stream">
+      <div class="ms-bubble ms-bubble-bot">
+        <div class="ms-bubble-label">MarkSelling™</div>
+        Ciao 👋 Sono Mark, l’Advisor digitale.  
+        Ti farò qualche domanda su business, marketing e vendite per costruire il tuo Audit personalizzato.
+      </div>
+    </div>
+
+    <div id="msAuditInputArea" class="ms-input-area">
+      <button id="msAuditStartBtn" class="ms-btn-primary">Inizia l’Audit MarkSelling™</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const stream   = document.getElementById("msAuditStream");
+  const input    = document.getElementById("msAuditInputArea");
+  const startBtn = document.getElementById("msAuditStartBtn");
+
+  if (!stream || !input || !startBtn) return;
+
+  let state = {
+    stepIndex: -1,
+    sending: false,
+    nome: "",
+    cognome: "",
+    email: "",
+    telefono: "",
+    answers: {
+      azienda: { anniAttivita: "", scontrinoMedio: "", fatturatoAnnuale: "" },
+      repartoVendite: { struttura: "", turnover: "", processiDocumentati: "" },
+      marketing: { leadMese: "", gestioneCampagne: "", velocitaContatto: "" },
+      crmEKpi: { usoCRM: "", pipeline: "", kpiMonitorati: [] },
+      problemiEObiettivi: { problemaPrincipale: "", problemiSecondari: "", obiettivo90gg: "", obiettivo12m: "" }
+    }
+  };
+
+  const steps = [
+    { id: "nome", label: "Partiamo dal tuo nome. Come ti chiami?", type: "text", placeholder: "Es. Mario", path: ["nome"] },
+    { id: "cognome", label: "Perfetto, e il tuo cognome?", type: "text", placeholder: "Es. Rossi", path: ["cognome"] },
+    { id: "email", label: "Ottimo. Qual è la tua email di lavoro?", type: "email", placeholder: "nome@azienda.it", path: ["email"] },
+    { id: "telefono", label: "E il tuo numero di telefono (anche WhatsApp)?", type: "text", placeholder: "+39 ...", path: ["telefono"] },
+
+    { id: "anniAttivita", label: "Da quanti anni è attiva la tua attività?", type: "choice", path: ["answers","azienda","anniAttivita"], options: [
+      { value: "0-3",  label: "Meno di 3 anni" },
+      { value: "3-7",  label: "Da 3 a 7 anni" },
+      { value: "7-15", label: "Da 7 a 15 anni" },
+      { value: "15+",  label: "Oltre 15 anni" }
+    ]},
+
+    { id: "scontrinoMedio", label: "Qual è lo scontrino medio (ticket medio) per cliente?", type: "text", placeholder: "Es. 500 (in €)", path: ["answers","azienda","scontrinoMedio"] },
+
+    { id: "fatturatoAnnuale", label: "In che fascia rientra il fatturato annuale?", type: "choice", path: ["answers","azienda","fatturatoAnnuale"], options: [
+      { value: "<250k",    label: "Sotto i 250K€" },
+      { value: "250k-1M",  label: "Tra 250K€ e 1M€" },
+      { value: "1M-3M",    label: "Tra 1M€ e 3M€" },
+      { value: ">3M",      label: "Oltre 3M€" }
+    ]},
+
+    { id: "strutturaVendite", label: "Come è strutturato oggi il reparto vendite?", type: "choice", path: ["answers","repartoVendite","struttura"], options: [
+      { value: "nessun_reparto",          label: "Nessun reparto vendite strutturato" },
+      { value: "interno_senza_processo",  label: "Team interno, ma senza processo chiaro" },
+      { value: "interno_con_processo",    label: "Team interno, con processo definito" },
+      { value: "misto_agenzia",           label: "Mix interno + partner esterni" }
+    ]},
+
+    { id: "turnover", label: "Com’è il turnover dei venditori?", type: "choice", path: ["answers","repartoVendite","turnover"], options: [
+      { value: "basso", label: "Basso (team stabile)" },
+      { value: "medio", label: "Medio" },
+      { value: "alto",  label: "Alto (cambio frequente)" }
+    ]},
+
+    { id: "processiDocumentati", label: "I processi di vendita sono documentati?", type: "choice", path: ["answers","repartoVendite","processiDocumentati"], options: [
+      { value: "nessuno",   label: "Praticamente assenti" },
+      { value: "parziali",  label: "Parzialmente documentati" },
+      { value: "completi",  label: "Ben documentati e aggiornati" }
+    ]},
+
+    { id: "leadMese", label: "Quanti lead generate mediamente ogni mese?", type: "choice", path: ["answers","marketing","leadMese"], options: [
+      { value: "<30",     label: "Meno di 30" },
+      { value: "30-100",  label: "Tra 30 e 100" },
+      { value: "100-300", label: "Tra 100 e 300" },
+      { value: ">300",    label: "Oltre 300" }
+    ]},
+
+    { id: "gestioneCampagne", label: "Chi gestisce oggi le campagne Marketing / Ads?", type: "choice", path: ["answers","marketing","gestioneCampagne"], options: [
+      { value: "nessuno", label: "Non facciamo campagne" },
+      { value: "interno", label: "Gestione interna" },
+      { value: "agenzia", label: "Agenzia esterna" },
+      { value: "misto",   label: "Mix interno + esterno" }
+    ]},
+
+    { id: "velocitaContatto", label: "Quanto tempo passa in media tra la richiesta del lead e il primo contatto?", type: "choice", path: ["answers","marketing","velocitaContatto"], options: [
+      { value: "<5min",     label: "Entro 5 minuti" },
+      { value: "5-30min",   label: "Tra 5 e 30 minuti" },
+      { value: "30-120min", label: "Tra 30 minuti e 2 ore" },
+      { value: ">120min",   label: "Oltre 2 ore / giorni" }
+    ]},
+
+    { id: "usoCRM", label: "Utilizzate un CRM per gestire lead e clienti?", type: "choice", path: ["answers","crmEKpi","usoCRM"], options: [
+      { value: "nessuno",  label: "No, non usiamo un CRM" },
+      { value: "parziale", label: "Sì, ma lo usiamo in modo parziale" },
+      { value: "completo", label: "Sì, è centrale nel nostro processo" }
+    ]},
+
+    { id: "pipeline", label: "Le pipeline di vendita sono definite?", type: "choice", path: ["answers","crmEKpi","pipeline"], options: [
+      { value: "assenza",      label: "Quasi assenti" },
+      { value: "abbozzate",    label: "Abbozzate ma non chiare" },
+      { value: "strutturate",  label: "Strutturate con fasi definite" }
+    ]},
+
+    { id: "kpiMonitorati", label: "Quali KPI monitorate con continuità? (puoi selezionare più voci)", type: "multiChoice", path: ["answers","crmEKpi","kpiMonitorati"], options: [
+      { value: "lead",           label: "Lead generati" },
+      { value: "appuntamenti",   label: "Appuntamenti fissati" },
+      { value: "vendite",        label: "Vendite / chiusure" },
+      { value: "roas",           label: "ROAS / ritorno adv" },
+      { value: "lifetime_value", label: "Lifetime value / ricorrenza" }
+    ]},
+
+    { id: "problemaPrincipale", label: "Qual è oggi il problema principale che senti su marketing & vendite?", type: "text", placeholder: "Es. lead non lavorati, poco controllo sui venditori…", path: ["answers","problemiEObiettivi","problemaPrincipale"] },
+    { id: "problemiSecondari", label: "Ci sono altri problemi secondari che vale la pena citare?", type: "text", placeholder: "Facoltativo: scrivi altri elementi che ti vengono in mente", path: ["answers","problemiEObiettivi","problemiSecondari"] },
+    { id: "obiettivo90gg", label: "Qual è l’obiettivo prioritario che vuoi raggiungere nei prossimi 90 giorni?", type: "text", placeholder: "Es. aumentare appuntamenti, sistemare il reparto vendite…", path: ["answers","problemiEObiettivi","obiettivo90gg"] },
+    { id: "obiettivo12m", label: "E qual è l’obiettivo a 12 mesi che considereresti un “risultato wow”?", type: "text", placeholder: "Es. raddoppiare il fatturato, scalare la vendita di un servizio…", path: ["answers","problemiEObiettivi","obiettivo12m"] }
+  ];
+
+  function scrollToBottom() {
+    try { stream.scrollTop = stream.scrollHeight; } catch (e) {}
+  }
+
+  function addBubble(role, html) {
+    const bubble = document.createElement("div");
+    bubble.className = "ms-bubble " + (role === "user" ? "ms-bubble-user" : "ms-bubble-bot");
+
+    if (role === "bot") {
+      const lbl = document.createElement("div");
+      lbl.className = "ms-bubble-label";
+      lbl.textContent = "MarkSelling™";
+      bubble.appendChild(lbl);
+    }
+
+    const p = document.createElement("div");
+    p.innerHTML = html;
+    bubble.appendChild(p);
+
+    stream.appendChild(bubble);
+    scrollToBottom();
+  }
+
+  function setNested(path, value) {
+    if (!path || !path.length) return;
+    let obj = state;
+    for (let i = 0; i < path.length - 1; i++) {
+      const key = path[i];
+      if (!obj[key]) obj[key] = {};
+      obj = obj[key];
+    }
+    obj[path[path.length - 1]] = value;
+  }
+
+  function buildPayload() {
+    return {
+      nome: state.nome,
+      cognome: state.cognome,
+      email: state.email,
+      telefono: state.telefono,
+      answers: state.answers
+    };
+  }
+
+  function setLoading(on) {
+    state.sending = on;
+    const old = input.querySelector(".ms-status");
+    if (old) old.remove();
+    if (on) {
+      const s = document.createElement("div");
+      s.className = "ms-status";
+      s.innerHTML = '<span class="ms-dot-pulse"></span> Analizzo le tue risposte e creo l’Audit MarkSelling™…';
+      input.appendChild(s);
+    }
+  }
+
+  function renderStep() {
+    input.innerHTML = "";
+    const step = steps[state.stepIndex];
+    if (!step) {
+      sendToApi();
+      return;
+    }
+
+    addBubble("bot", step.label);
+
+    if (step.type === "choice") {
+      const wrap = document.createElement("div");
+      wrap.className = "ms-options";
+
+      step.options.forEach(function (opt) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "ms-btn-primary";
+        btn.style.marginRight = "6px";
+        btn.style.marginTop = "6px";
+        btn.textContent = opt.label;
+        btn.onclick = function () {
+          handleAnswer(step, opt.value, opt.label);
+        };
+        wrap.appendChild(btn);
+      });
+
+      input.appendChild(wrap);
+      return;
+    }
+
+    if (step.type === "multiChoice") {
+      const wrap = document.createElement("div");
+      const chipsWrap = document.createElement("div");
+      chipsWrap.style.marginTop = "6px";
+      let selected = {};
+
+      step.options.forEach(function (opt) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "ms-btn-primary";
+        chip.style.background = "rgba(15,23,42,0.9)";
+        chip.style.borderColor = "rgba(148,163,184,0.7)";
+        chip.style.marginRight = "6px";
+        chip.style.marginBottom = "6px";
+        chip.textContent = opt.label;
+
+        chip.onclick = function () {
+          if (selected[opt.value]) {
+            delete selected[opt.value];
+            chip.style.background = "rgba(15,23,42,0.9)";
+          } else {
+            selected[opt.value] = opt;
+            chip.style.background = "linear-gradient(135deg,#824DEB,#4C1D95)";
+          }
+        };
+
+        chipsWrap.appendChild(chip);
+      });
+
+      const confirm = document.createElement("button");
+      confirm.type = "button";
+      confirm.className = "ms-btn-primary";
+      confirm.textContent = "Conferma selezione";
+      confirm.style.marginTop = "10px";
+
+      confirm.onclick = function () {
+        const keys = Object.keys(selected);
+        if (!keys.length) {
+          alert("Seleziona almeno un KPI.");
+          return;
+        }
+        const values = keys.map(k => selected[k].value);
+        const labels = keys.map(k => selected[k].label).join(", ");
+        handleAnswer(step, values, labels);
+      };
+
+      wrap.appendChild(chipsWrap);
+      wrap.appendChild(confirm);
+      input.appendChild(wrap);
+      return;
+    }
+
+    const row = document.createElement("div");
+    row.style.display = "flex";
+    row.style.gap = "8px";
+
+    const field = document.createElement("input");
+    field.type = step.type === "email" ? "email" : "text";
+    field.placeholder = step.placeholder || "";
+    field.style.flex = "1";
+    field.style.borderRadius = "999px";
+    field.style.border = "1px solid rgba(148,163,184,0.9)";
+    field.style.background = "rgba(15,23,42,0.9)";
+    field.style.color = "#F9FAFB";
+    field.style.padding = "9px 12px";
+    row.appendChild(field);
+
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "ms-btn-primary";
+    btn.textContent = "Invia";
+    row.appendChild(btn);
+
+    input.appendChild(row);
+    field.focus();
+
+    field.addEventListener("keyup", function (e) {
+      if (e.key === "Enter") btn.click();
+    });
+
+    btn.onclick = function () {
+      const val = (field.value || "").trim();
+      if (!val) {
+        alert("Rispondi per continuare.");
+        field.focus();
+        return;
+      }
+      if (step.type === "email") {
+        if (val.indexOf("@") === -1 || val.indexOf(".") === -1) {
+          alert("Inserisci un indirizzo email valido.");
+          field.focus();
+          return;
+        }
+      }
+      handleAnswer(step, val, val);
+    };
+  }
+
+  function handleAnswer(step, rawValue, labelForBubble) {
+    if (step.path && step.path.length) {
+      if (step.id === "kpiMonitorati") {
+        state.answers.crmEKpi.kpiMonitorati = rawValue;
+      } else if (step.path[0] === "nome") {
+        state.nome = rawValue;
+      } else if (step.path[0] === "cognome") {
+        state.cognome = rawValue;
+      } else if (step.path[0] === "email") {
+        state.email = rawValue;
+      } else if (step.path[0] === "telefono") {
+        state.telefono = rawValue;
+      } else {
+        setNested(step.path, rawValue);
+      }
+    }
+
+    addBubble("user", labelForBubble);
+    state.stepIndex++;
+    renderStep();
+  }
+  function sendToApi() {
+    if (state.sending) return;
+    setLoading(true);
+
+    const payload = buildPayload();
+
+    addBubble("bot", "Perfetto, ho tutte le informazioni che mi servono. Ora elaboro il tuo Audit MarkSelling™…");
+
+    fetch("https://audit-markselling-api-467008383592.europe-west1.run.app/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (data) {
+        setLoading(false);
+
+        if (!data || !data.ok) {
+          addBubble("bot", "Si è verificato un problema nel generare l’Audit. Riprova tra qualche minuto o contattaci direttamente.");
+          return;
+        }
+
+        const scoreText = typeof data.score === "number" ? data.score : "–";
+        const stageText = data.stage || "N/D";
+        const potenziale = data.growthPotentialEur;
+        const potenzialeFormatted = potenziale != null
+          ? potenziale.toLocaleString("it-IT", { style: "currency", currency: "EUR" })
+          : "N/D";
+
+        const headerHtml =
+          "<strong>Il tuo Audit MarkSelling™ è pronto.</strong><br>" +
+          "📊 <strong>Punteggio:</strong> " + scoreText + "/100<br>" +
+          "🎯 <strong>Stadio:</strong> " + stageText + "<br>" +
+          "🚀 <strong>Potenziale di crescita stimato:</strong> " + potenzialeFormatted;
+
+        addBubble("bot", headerHtml);
+
+        if (data.report) {
+          const reportHtml = String(data.report).replace(/\n/g, "<br>");
+          addBubble("bot", reportHtml);
+        }
+
+        // Notifica opzionale al parent (Framework360) per tracciare la conversione
+        try {
+          window.parent.postMessage({ type: "MS_AUDIT_COMPLETED" }, "*");
+        } catch (e) {}
+
+        // Messaggio finale nella UI
+        input.innerHTML = "";
+        const doneMsg = document.createElement("div");
+        doneMsg.style.fontSize = "11px";
+        doneMsg.style.color = "#E5E7EB";
+        doneMsg.style.marginTop = "6px";
+        doneMsg.textContent = "Audit completato. Un consulente MarkSelling™ potrà ricontattarti per approfondire i risultati e definire una strategia operativa.";
+        input.appendChild(doneMsg);
+      })
+      .catch(function () {
+        setLoading(false);
+        addBubble("bot", "Errore di connessione con il server. Controlla la connessione o riprova tra qualche minuto.");
+      });
+  }
+
+  startBtn.addEventListener("click", function () {
+    input.innerHTML = "";
+    state.stepIndex = 0;
+    renderStep();
+  });
+
+}); // fine DOMContentLoaded
+</script>
+
+</body>
+</html>
